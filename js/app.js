@@ -1,6 +1,6 @@
 import {
   PRESETS, ROWS, STEPS, SCALE, SOUNDS, BARS, BPM_MIN, BPM_MAX,
-  soundById, newSong, setCell, loopBeats, occurrences, Clock, cleanSong, clamp, mod, rowIndex, padIndex,
+  soundById, newSong, setCell, loopBeats, occurrences, Clock, cleanSong, encodeWav, clamp, mod, rowIndex, padIndex,
 } from './core.js';
 import { createEngine, setTempo, startVoice, playNote, playStep, silenceLoop, renderWav } from './engine.js';
 
@@ -50,14 +50,28 @@ function songChanged() {
 
 let E = null, clock = null, horizon = 0, ticker = 0, recording = false, passSeen = null, wake = null;
 
+// iPhones mute this kind of audio in Silent Mode unless the page asks to be treated as a music player.
+// Safari quietly ignores that request inside another site's frame (as in the Claude app), and there
+// a playing <audio> element has the same effect, so loop half a second of silence.
+let hush = null;
+function playThroughSilentMode() {
+  try { navigator.audioSession.type = 'playback'; if (navigator.audioSession.type === 'playback') return; } catch { /* older iOS */ }
+  if (!navigator.maxTouchPoints) return;
+  hush = document.createElement('audio');
+  hush.setAttribute('x-webkit-airplay', 'deny');
+  hush.loop = true;
+  hush.src = `data:audio/wav;base64,${btoa(Array.from(new Uint8Array(encodeWav([new Float32Array(22050)], 44100)), (b) => String.fromCharCode(b)).join(''))}`;
+}
+
 // iPhones only let sound start from a finished tap, so this runs on every one.
 function unlock() {
   if (!E) {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older iOS */ } // plays with the silent switch on
+    playThroughSilentMode();
     const Ctx = window.AudioContext || window.webkitAudioContext;
     E = createEngine(new Ctx({ latencyHint: 'interactive' }));
     setTempo(E, song.bpm, 0);
   }
+  if (hush?.paused && !document.hidden) hush.play().catch(() => {}); // refused outside a tap; the next one retries
   if (E.ctx.state !== 'running') return E.ctx.resume().catch(() => {});
 }
 for (const type of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, unlock, { capture: true, passive: true });
@@ -66,6 +80,7 @@ const spb = () => 60 / song.bpm;
 
 async function play() {
   if (clock) return;
+  setTimeout(() => { if (E?.ctx.state !== 'running') toast('Sound has not started. Tap Play again.'); }, 1200);
   await unlock();
   if (clock) return;
   $('start').hidden = true;
@@ -191,7 +206,7 @@ addEventListener('keyup', (e) => release(`key${KEYS.indexOf(e.key.toLowerCase())
 const letGo = () => { for (const key of [...held.keys()]) release(key); };
 addEventListener('blur', letGo);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { letGo(); stop(); store.set('current', song); }
+  if (document.hidden) { letGo(); stop(); hush?.pause(); store.set('current', song); }
 });
 
 /* ---------- drawing ---------- */
