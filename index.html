@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beats</title>
+<meta name="claude:search" content="A beat maker and groovebox for a phone. A drum loop plays while you tap, hold and slide on a large glowing pad to play EDM sounds over it, record them as looping layers, edit the drum pattern on a step grid, change the speed, and save or export the result as audio. Black screen with bright neon colours, one per sound.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Beats">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="open-beats" class="title" aria-haspopup="dialog"><span id="song-name">House</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+    <button id="undo" class="quiet" disabled>Undo</button>
+    <button id="open-save" class="quiet" aria-haspopup="dialog">Save</button>
+  </header>
+
+  <div class="strip">
+    <canvas id="strip" role="img" aria-label="Your recorded loop"></canvas>
+    <button id="bars" class="quiet" aria-label="Loop length">2 bars</button>
+  </div>
+
+  <main id="stage">
+    <div id="rail" role="radiogroup" aria-label="Sound"></div>
+    <canvas id="surface" tabindex="0" role="application" aria-label="Tap area. Keys A to K play low to high."></canvas>
+    <div id="grid" role="group" aria-label="Beat pattern" hidden></div>
+    <button id="start"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6l24 14-24 14z"/></svg><span>Start the beat</span></button>
+  </main>
+
+  <footer>
+    <div class="transport">
+      <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4l13 8-13 8z"/><path class="i-stop" d="M6 6h12v12H6z"/></svg></button>
+      <button id="rec" aria-pressed="false"><i></i><span>Record</span></button>
+      <button id="edit" aria-pressed="false">Edit beat</button>
+    </div>
+    <div class="speed">
+      <button id="slower" aria-label="Slower">&minus;</button>
+      <div id="tempo" role="slider" tabindex="0" aria-label="Speed" aria-valuemin="60" aria-valuemax="180"><b></b><output id="bpm"></output></div>
+      <button id="faster" aria-label="Faster">+</button>
+    </div>
+  </footer>
+</div>
+
+<dialog id="beats" aria-labelledby="beats-h">
+  <div class="head"><h2 id="beats-h">Beats</h2><button class="quiet" data-close>Done</button></div>
+  <div id="presets"></div>
+  <h3>Saved on this phone</h3>
+  <ul id="saved"></ul>
+</dialog>
+
+<dialog id="save" aria-labelledby="save-h">
+  <div class="head"><h2 id="save-h">Save</h2><button class="quiet" data-close>Done</button></div>
+  <label for="save-name">Name</label>
+  <input id="save-name" maxlength="40" autocomplete="off" enterkeyhint="done">
+  <button id="save-go" class="main"></button>
+  <button id="save-copy" hidden>Save as a new beat</button>
+  <button id="audio-go">Make an audio file</button>
+  <p id="save-note" role="status"></p>
+  <button id="clear" class="quiet">Clear my recording</button>
+</dialog>
+<p id="toast" role="status"></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
